@@ -1,0 +1,224 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    function isValidUserProfile(data) {
+      return data.keys().hasAll(['uid', 'displayName', 'role', 'createdAt'])
+        && data.keys().hasOnly(['uid', 'displayName', 'email', 'role', 'createdAt'])
+        && isValidId(data.uid)
+        && data.uid == request.auth.uid
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 120
+        && (!('email' in data) || (data.email is string && data.email.size() <= 180))
+        && data.role == 'member'
+        && data.createdAt is string && data.createdAt.size() >= 1 && data.createdAt.size() <= 64;
+    }
+
+    function isValidCommunicationLog(data) {
+      return data.keys().hasAll([
+          'ownerUid', 'collegeId', 'collegeName', 'branch', 'recipientName',
+          'channel', 'status', 'subjectOrTitle', 'content', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerUid', 'collegeId', 'collegeName', 'branch', 'academicYear',
+          'recipientName', 'recipientContact', 'channel', 'direction', 'status',
+          'subjectOrTitle', 'content', 'notes', 'callOutcome',
+          'tavilyQuery', 'tavilyStatus', 'modelUsed', 'sourceLabels',
+          'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.ownerUid)
+        && data.ownerUid == request.auth.uid
+        && isValidId(data.collegeId)
+        && data.collegeName is string && data.collegeName.size() >= 1 && data.collegeName.size() <= 240
+        && data.branch is string && data.branch.size() >= 1 && data.branch.size() <= 40
+        && (!('academicYear' in data) || (data.academicYear is string && data.academicYear.size() <= 32))
+        && data.recipientName is string && data.recipientName.size() >= 1 && data.recipientName.size() <= 160
+        && (!('recipientContact' in data) || (data.recipientContact is string && data.recipientContact.size() <= 180))
+        && data.channel in ['gmail', 'whatsapp', 'phone', 'advisor']
+        && (!('direction' in data) || (data.direction in ['outbound', 'inbound']))
+        && data.status in ['Draft', 'Pending Approval', 'Approved', 'Sent', 'Logged', 'Replied', 'Follow-up Needed']
+        && data.subjectOrTitle is string && data.subjectOrTitle.size() >= 1 && data.subjectOrTitle.size() <= 300
+        && data.content is string && data.content.size() >= 1 && data.content.size() <= 12000
+        && (!('notes' in data) || (data.notes is string && data.notes.size() <= 2000))
+        && (!('callOutcome' in data) || (data.callOutcome is string && data.callOutcome.size() <= 80))
+        && (!('tavilyQuery' in data) || (data.tavilyQuery is string && data.tavilyQuery.size() <= 300))
+        && (!('tavilyStatus' in data) || (data.tavilyStatus is string && data.tavilyStatus.size() <= 40))
+        && (!('modelUsed' in data) || (data.modelUsed is string && data.modelUsed.size() <= 80))
+        && (!('sourceLabels' in data) || (data.sourceLabels is list && data.sourceLabels.size() <= 10 && (data.sourceLabels.size() == 0 || data.sourceLabels[0] is string)))
+        && data.createdAt is string && data.createdAt.size() >= 1 && data.createdAt.size() <= 64
+        && data.updatedAt is string && data.updatedAt.size() >= 1 && data.updatedAt.size() <= 64;
+    }
+
+    function isValidCrmEntry(data) {
+      return data.keys().hasAll([
+          'ownerUid', 'collegeId', 'collegeName', 'stage', 'manualStageOverride',
+          'priority', 'opportunityScore', 'primaryBranch', 'latestActivitySummary',
+          'doNotContact', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerUid', 'collegeId', 'collegeName', 'city', 'state', 'stage',
+          'manualStageOverride', 'priority', 'opportunityScore', 'primaryBranch',
+          'lastContactedAt', 'lastChannel', 'latestActivitySummary', 'latestLogId',
+          'nextFollowUpDate', 'notes', 'doNotContact', 'updatedAt'
+        ])
+        && isValidId(data.ownerUid)
+        && data.ownerUid == request.auth.uid
+        && isValidId(data.collegeId)
+        && data.collegeName is string && data.collegeName.size() >= 1 && data.collegeName.size() <= 240
+        && (!('city' in data) || (data.city is string && data.city.size() <= 100))
+        && (!('state' in data) || (data.state is string && data.state.size() <= 100))
+        && data.stage in ['Identified', 'Outreach Sent', 'In Conversation', 'Proposal Sent', 'Follow-Up Due', 'Partnered', 'On Hold']
+        && data.manualStageOverride is bool
+        && data.priority in ['High', 'Medium', 'Low']
+        && data.opportunityScore is number && data.opportunityScore >= 0 && data.opportunityScore <= 100
+        && data.primaryBranch is string && data.primaryBranch.size() >= 1 && data.primaryBranch.size() <= 40
+        && (!('lastContactedAt' in data) || (data.lastContactedAt is string && data.lastContactedAt.size() <= 64))
+        && (!('lastChannel' in data) || (data.lastChannel is string && data.lastChannel.size() <= 32))
+        && data.latestActivitySummary is string && data.latestActivitySummary.size() <= 400
+        && (!('latestLogId' in data) || (data.latestLogId is string && data.latestLogId.size() <= 128))
+        && (!('nextFollowUpDate' in data) || (data.nextFollowUpDate is string && data.nextFollowUpDate.size() <= 32))
+        && (!('notes' in data) || (data.notes is string && data.notes.size() <= 2000))
+        && data.doNotContact is bool
+        && data.updatedAt is string && data.updatedAt.size() >= 1 && data.updatedAt.size() <= 64;
+    }
+
+    function isValidFollowUpTask(data) {
+      return data.keys().hasAll([
+          'ownerUid', 'collegeId', 'collegeName', 'title', 'dueDate',
+          'channel', 'status', 'priority', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerUid', 'collegeId', 'collegeName', 'branch', 'title', 'dueDate',
+          'dueTime', 'channel', 'status', 'priority', 'notes', 'createdAt'
+        ])
+        && isValidId(data.ownerUid)
+        && data.ownerUid == request.auth.uid
+        && isValidId(data.collegeId)
+        && data.collegeName is string && data.collegeName.size() >= 1 && data.collegeName.size() <= 240
+        && (!('branch' in data) || (data.branch is string && data.branch.size() <= 40))
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 240
+        && data.dueDate is string && data.dueDate.size() >= 1 && data.dueDate.size() <= 32
+        && (!('dueTime' in data) || (data.dueTime is string && data.dueTime.size() <= 32))
+        && data.channel in ['gmail', 'whatsapp', 'phone', 'advisor']
+        && data.status in ['Pending', 'Completed']
+        && data.priority in ['High', 'Medium', 'Low']
+        && (!('notes' in data) || (data.notes is string && data.notes.size() <= 1000))
+        && data.createdAt is string && data.createdAt.size() >= 1 && data.createdAt.size() <= 64;
+    }
+
+    function isValidProposalDoc(data) {
+      return data.keys().hasAll([
+          'ownerUid', 'refNumber', 'collegeId', 'collegeName', 'title',
+          'version', 'status', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerUid', 'refNumber', 'collegeId', 'collegeName', 'title',
+          'branchFocus', 'version', 'status', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.ownerUid)
+        && data.ownerUid == request.auth.uid
+        && data.refNumber is string && data.refNumber.size() >= 1 && data.refNumber.size() <= 64
+        && isValidId(data.collegeId)
+        && data.collegeName is string && data.collegeName.size() >= 1 && data.collegeName.size() <= 240
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 300
+        && (!('branchFocus' in data) || (data.branchFocus is string && data.branchFocus.size() <= 80))
+        && data.version is number && data.version >= 1
+        && data.status in ['Draft', 'Pending Approval', 'Approved', 'Sent']
+        && data.createdAt is string && data.createdAt.size() >= 1 && data.createdAt.size() <= 64
+        && data.updatedAt is string && data.updatedAt.size() >= 1 && data.updatedAt.size() <= 64;
+    }
+
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow create: if isValidId(userId) && isVerifiedUser() && isOwner(userId) && isValidUserProfile(incoming());
+      allow update: if isValidId(userId) && isVerifiedUser() && isOwner(userId)
+        && isValidUserProfile(incoming())
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'email']);
+      allow delete: if false;
+    }
+
+    match /communicationLogs/{logId} {
+      allow get: if isValidId(logId) && isSignedIn() && existing().ownerUid == request.auth.uid;
+      allow list: if isSignedIn() && resource.data.ownerUid == request.auth.uid;
+      allow create: if isValidId(logId) && isVerifiedUser() && isValidCommunicationLog(incoming());
+      allow update: if isValidId(logId) && isVerifiedUser()
+        && existing().ownerUid == request.auth.uid
+        && isValidCommunicationLog(incoming())
+        && incoming().ownerUid == existing().ownerUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'direction', 'subjectOrTitle', 'content', 'notes', 'callOutcome', 'updatedAt']);
+      allow delete: if isValidId(logId) && isVerifiedUser() && existing().ownerUid == request.auth.uid;
+    }
+
+    match /crmPipeline/{entryId} {
+      allow get: if isValidId(entryId) && isSignedIn() && existing().ownerUid == request.auth.uid;
+      allow list: if isSignedIn() && resource.data.ownerUid == request.auth.uid;
+      allow create: if isValidId(entryId) && isVerifiedUser() && isValidCrmEntry(incoming());
+      allow update: if isValidId(entryId) && isVerifiedUser()
+        && existing().ownerUid == request.auth.uid
+        && isValidCrmEntry(incoming())
+        && incoming().ownerUid == existing().ownerUid
+        && incoming().collegeId == existing().collegeId
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'stage', 'manualStageOverride', 'priority', 'opportunityScore', 'primaryBranch',
+          'lastContactedAt', 'lastChannel', 'latestActivitySummary', 'latestLogId',
+          'nextFollowUpDate', 'notes', 'doNotContact', 'updatedAt'
+        ]);
+      allow delete: if isValidId(entryId) && isVerifiedUser() && existing().ownerUid == request.auth.uid;
+    }
+
+    match /followups/{taskId} {
+      allow get: if isValidId(taskId) && isSignedIn() && existing().ownerUid == request.auth.uid;
+      allow list: if isSignedIn() && resource.data.ownerUid == request.auth.uid;
+      allow create: if isValidId(taskId) && isVerifiedUser() && isValidFollowUpTask(incoming());
+      allow update: if isValidId(taskId) && isVerifiedUser()
+        && existing().ownerUid == request.auth.uid
+        && isValidFollowUpTask(incoming())
+        && incoming().ownerUid == existing().ownerUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'dueDate', 'dueTime', 'priority', 'notes']);
+      allow delete: if isValidId(taskId) && isVerifiedUser() && existing().ownerUid == request.auth.uid;
+    }
+
+    match /proposals/{proposalId} {
+      allow get: if isValidId(proposalId) && isSignedIn() && existing().ownerUid == request.auth.uid;
+      allow list: if isSignedIn() && resource.data.ownerUid == request.auth.uid;
+      allow create: if isValidId(proposalId) && isVerifiedUser() && isValidProposalDoc(incoming());
+      allow update: if isValidId(proposalId) && isVerifiedUser()
+        && existing().ownerUid == request.auth.uid
+        && isValidProposalDoc(incoming())
+        && incoming().ownerUid == existing().ownerUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'branchFocus', 'version', 'status', 'updatedAt']);
+      allow delete: if isValidId(proposalId) && isVerifiedUser() && existing().ownerUid == request.auth.uid;
+    }
+  }
+}

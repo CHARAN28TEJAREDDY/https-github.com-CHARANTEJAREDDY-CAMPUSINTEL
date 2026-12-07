@@ -1,0 +1,91 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-sans: "Public Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+@layer base {
+  :root {
+    --ci-surface-bg: #f8fafc;
+    --ci-card-bg: #ffffff;
+    --ci-border-color: #e2e8f0;
+    --ci-text-primary: #0f172a;
+    font-size: 16px;
+  }
+
+  html[data-theme="default"] {
+    --ci-surface-bg: #f8fafc;
+    --ci-card-bg: #ffffff;
+    --ci-border-color: #e2e8f0;
+    --ci-text-primary: #0f172a;
+  }
+
+  html[data-theme="light"] {
+    --ci-surface-bg: #ffffff;
+    --ci-card-bg: #ffffff;
+    --ci-border-color: #e5e7eb;
+    --ci-text-primary: #111827;
+  }
+
+  html[data-text-scale="large"] {
+    font-size: 17.5px;
+  }
+
+  html[data-text-scale="xlarge"] {
+    font-size: 19px;
+  }
+
+  html[data-high-contrast="true"] {
+    --ci-text-primary: #020617;
+    --ci-border-color: #64748b;
+  }
+
+  html[data-high-contrast="true"] body {
+    filter: contrast(1.08);
+  }
+
+  html[data-reduced-motion="true"] *,
+  html[data-reduced-motion="true"] *::before,
+  html[data-reduced-motion="true"] *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  html,
+  body {
+    background-color: var(--ci-surface-bg);
+    color: var(--ci-text-primary);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.scrollbar-thin::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.scrollbar-thin::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.scrollbar-thin::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 9999px;
+}

@@ -1,0 +1,131 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated workspace user profile",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "email": { "type": "string", "format": "email", "maxLength": 180 },
+        "role": { "type": "string", "enum": ["member"] },
+        "createdAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["uid", "displayName", "role", "createdAt"]
+    },
+    "CommunicationLog": {
+      "title": "CommunicationLog",
+      "description": "Multi-channel outreach draft, approval, sent email, WhatsApp handoff, phone script, or advisor log",
+      "type": "object",
+      "properties": {
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "collegeId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "collegeName": { "type": "string", "minLength": 1, "maxLength": 240 },
+        "branch": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "academicYear": { "type": "string", "maxLength": 32 },
+        "recipientName": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "recipientContact": { "type": "string", "maxLength": 180 },
+        "channel": { "type": "string", "enum": ["gmail", "whatsapp", "phone", "advisor"] },
+        "direction": { "type": "string", "enum": ["outbound", "inbound"] },
+        "status": { "type": "string", "enum": ["Draft", "Pending Approval", "Approved", "Sent", "Logged", "Replied", "Follow-up Needed"] },
+        "subjectOrTitle": { "type": "string", "minLength": 1, "maxLength": 300 },
+        "content": { "type": "string", "minLength": 1, "maxLength": 12000 },
+        "notes": { "type": "string", "maxLength": 2000 },
+        "callOutcome": { "type": "string", "maxLength": 80 },
+        "tavilyQuery": { "type": "string", "maxLength": 300 },
+        "tavilyStatus": { "type": "string", "maxLength": 40 },
+        "modelUsed": { "type": "string", "maxLength": 80 },
+        "sourceLabels": { "type": "array", "maxLength": 10 },
+        "createdAt": { "type": "string", "maxLength": 64 },
+        "updatedAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["ownerUid", "collegeId", "collegeName", "branch", "recipientName", "channel", "status", "subjectOrTitle", "content", "createdAt", "updatedAt"]
+    },
+    "CrmPipelineEntry": {
+      "title": "CrmPipelineEntry",
+      "description": "CRM pipeline entry synced from workspace outreach logs",
+      "type": "object",
+      "properties": {
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "collegeId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "collegeName": { "type": "string", "minLength": 1, "maxLength": 240 },
+        "city": { "type": "string", "maxLength": 100 },
+        "state": { "type": "string", "maxLength": 100 },
+        "stage": { "type": "string", "enum": ["Identified", "Outreach Sent", "In Conversation", "Proposal Sent", "Follow-Up Due", "Partnered", "On Hold"] },
+        "manualStageOverride": { "type": "boolean" },
+        "priority": { "type": "string", "enum": ["High", "Medium", "Low"] },
+        "opportunityScore": { "type": "number" },
+        "primaryBranch": { "type": "string", "maxLength": 40 },
+        "lastContactedAt": { "type": "string", "maxLength": 64 },
+        "lastChannel": { "type": "string", "maxLength": 32 },
+        "latestActivitySummary": { "type": "string", "maxLength": 400 },
+        "latestLogId": { "type": "string", "maxLength": 128 },
+        "nextFollowUpDate": { "type": "string", "maxLength": 32 },
+        "notes": { "type": "string", "maxLength": 2000 },
+        "doNotContact": { "type": "boolean" },
+        "updatedAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["ownerUid", "collegeId", "collegeName", "stage", "manualStageOverride", "priority", "opportunityScore", "primaryBranch", "latestActivitySummary", "doNotContact", "updatedAt"]
+    },
+    "FollowUpTask": {
+      "title": "FollowUpTask",
+      "description": "Scheduled campus partnership follow-up task",
+      "type": "object",
+      "properties": {
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "collegeId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "collegeName": { "type": "string", "minLength": 1, "maxLength": 240 },
+        "branch": { "type": "string", "maxLength": 40 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 240 },
+        "dueDate": { "type": "string", "maxLength": 32 },
+        "dueTime": { "type": "string", "maxLength": 32 },
+        "channel": { "type": "string", "enum": ["gmail", "whatsapp", "phone", "advisor"] },
+        "status": { "type": "string", "enum": ["Pending", "Completed"] },
+        "priority": { "type": "string", "enum": ["High", "Medium", "Low"] },
+        "notes": { "type": "string", "maxLength": 1000 },
+        "createdAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["ownerUid", "collegeId", "collegeName", "title", "dueDate", "channel", "status", "priority", "createdAt"]
+    },
+    "ProposalDoc": {
+      "title": "ProposalDoc",
+      "description": "Synced institutional B2B partnership proposal metadata",
+      "type": "object",
+      "properties": {
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "refNumber": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "collegeId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "collegeName": { "type": "string", "minLength": 1, "maxLength": 240 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 300 },
+        "branchFocus": { "type": "string", "maxLength": 80 },
+        "version": { "type": "number" },
+        "status": { "type": "string", "enum": ["Draft", "Pending Approval", "Approved", "Sent"] },
+        "createdAt": { "type": "string", "maxLength": 64 },
+        "updatedAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["ownerUid", "refNumber", "collegeId", "collegeName", "title", "version", "status", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Owner-isolated workspace user profile"
+    },
+    "/communicationLogs/{logId}": {
+      "schema": { "$ref": "#/entities/CommunicationLog" },
+      "description": "Real-time synced multi-channel outreach communication log"
+    },
+    "/crmPipeline/{entryId}": {
+      "schema": { "$ref": "#/entities/CrmPipelineEntry" },
+      "description": "Real-time synced CRM partnership pipeline"
+    },
+    "/followups/{taskId}": {
+      "schema": { "$ref": "#/entities/FollowUpTask" },
+      "description": "Real-time follow-up action queue"
+    },
+    "/proposals/{proposalId}": {
+      "schema": { "$ref": "#/entities/ProposalDoc" },
+      "description": "Workspace proposal records"
+    }
+  }
+}
